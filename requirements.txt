@@ -1,0 +1,8 @@
+# Keep scikit-learn aligned with the version recorded in the supplied joblib artifact.
+# The model was serialized with scikit-learn 1.9.1; do not change this pin casually.
+numpy==2.3.3
+scipy==1.16.2
+pandas==2.3.3
+scikit-learn==1.9.1
+imbalanced-learn==0.14.0
+joblib==1.5.2

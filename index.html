@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>ChurnIQ | Customer Churn Predictor</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2f;--panel2:#16243a;--line:#263750;--text:#edf4ff;--muted:#9aabc2;--accent:#65d6c4;--blue:#83a9ff;--danger:#ff9a9a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172d48 0,transparent 38%),var(--bg);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+    .shell{max-width:1120px;margin:auto;padding:34px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.brand{display:flex;gap:12px;align-items:center}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--blue));display:grid;place-items:center;color:#071522;font-weight:900;font-size:20px}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand span,.eyebrow,.hint{color:var(--muted);font-size:12px}.status{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e8b85c;margin-right:8px}.status.ready:before{background:var(--accent)}
+    .hero{margin-bottom:25px}.eyebrow{text-transform:uppercase;letter-spacing:1.7px;color:var(--accent);font-weight:700}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-1.5px;margin:9px 0 12px}.hero p{max-width:690px;color:var(--muted);margin:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}.panel{background:linear-gradient(180deg,rgba(22,36,58,.96),rgba(17,28,47,.96));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #0002}.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin:0 0 20px}.section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--blue);font-weight:800;margin:23px 0 12px;padding-top:17px;border-top:1px solid var(--line)}.section-title:first-of-type{margin-top:0;padding-top:0;border:0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;color:#c5d2e3;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#0c1728;border:1px solid #2a3c56;color:var(--text);border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #65d6c41c}.actions{display:flex;align-items:center;gap:12px;margin-top:22px}.btn{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(110deg,var(--accent),#8bb9ff);color:#071522;font-weight:800;font-size:13px;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.note{font-size:11px;color:var(--muted)}.side{position:sticky;top:20px}.metric{background:#0d192b;border:1px solid var(--line);border-radius:13px;padding:17px;margin-top:14px}.metric small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.metric strong{display:block;font-size:31px;letter-spacing:-1px;margin-top:3px}.meter{height:8px;background:#25354c;border-radius:99px;overflow:hidden;margin-top:12px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#f2bd70);border-radius:99px;transition:width .35s}.result{display:none}.result.show{display:block}.result-label{font-size:17px;font-weight:800;margin-top:8px}.result-label.risk{color:#ffb0a6}.result-label.safe{color:var(--accent)}.error{display:none;margin-top:14px;color:var(--danger);font-size:12px;background:#421f2a66;border:1px solid #75404a;padding:10px;border-radius:9px}.error.show{display:block}.foot{color:var(--muted);font-size:11px;margin-top:18px}.api{font-family:ui-monospace,monospace;color:#c5d2e3}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:10px;color:var(--muted);margin:4px 4px 0 0}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;order:-1}.top{margin-bottom:24px}}@media(max-width:520px){.shell{padding:22px 14px 40px}.panel{padding:17px}.fields{grid-template-columns:1fr}.status{display:none}.hero h1{font-size:34px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div class="brand"><div class="mark">C</div><div><strong>ChurnIQ</strong><span>Customer intelligence · Predictive analytics</span></div></div><div class="status" id="apiStatus">Checking prediction API</div></header>
+    <section class="hero"><div class="eyebrow">Machine learning · Customer retention</div><h1>Understand churn<br>before it happens.</h1><p>Enter a customer's subscription and service details to estimate their churn probability using the project's trained Logistic Regression pipeline.</p></section>
+    <div class="layout">
+      <section class="panel">
+        <h2>Customer profile</h2><p class="sub">Complete the fields below. Values and categories follow the IBM Telco Churn training dataset.</p>
+        <form id="churnForm">
+          <div class="section-title">Customer details</div>
+          <div class="fields">
+            <div class="field"><label for="gender">Gender</label><select id="gender" name="gender" required><option>Female</option><option>Male</option></select></div>
+            <div class="field"><label for="SeniorCitizen">Senior citizen</label><select id="SeniorCitizen" name="SeniorCitizen" required><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="field"><label for="Partner">Has partner</label><select id="Partner" name="Partner"><option>No</option><option>Yes</option></select></div>
+            <div class="field"><label for="Dependents">Has dependents</label><select id="Dependents" name="Dependents"><option>No</option><option>Yes</option></select></div>
+            <div class="field"><label for="tenure">Tenure (months)</label><input id="tenure" name="tenure" type="number" min="0" max="72" value="12" required></div>
+            <div class="field"><label for="Contract">Contract</label><select id="Contract" name="Contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
+          </div>
+          <div class="section-title">Phone and internet services</div>
+          <div class="fields">
+            <div class="field"><label for="PhoneService">Phone service</label><select id="PhoneService" name="PhoneService"><option>Yes</option><option>No</option></select></div>
+            <div class="field"><label for="MultipleLines">Multiple lines</label><select id="MultipleLines" name="MultipleLines"><option>No</option><option>Yes</option><option>No phone service</option></select></div>
+            <div class="field"><label for="InternetService">Internet service</label><select id="InternetService" name="InternetService"><option>Fiber optic</option><option>DSL</option><option>No</option></select></div>
+            <div class="field"><label for="OnlineSecurity">Online security</label><select id="OnlineSecurity" name="OnlineSecurity"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            <div class="field"><label for="OnlineBackup">Online backup</label><select id="OnlineBackup" name="OnlineBackup"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            <div class="field"><label for="DeviceProtection">Device protection</label><select id="DeviceProtection" name="DeviceProtection"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            <div class="field"><label for="TechSupport">Tech support</label><select id="TechSupport" name="TechSupport"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            <div class="field"><label for="StreamingTV">Streaming TV</label><select id="StreamingTV" name="StreamingTV"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            <div class="field"><label for="StreamingMovies">Streaming movies</label><select id="StreamingMovies" name="StreamingMovies"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+          </div>
+          <div class="section-title">Billing information</div>
+          <div class="fields">
+            <div class="field"><label for="PaperlessBilling">Paperless billing</label><select id="PaperlessBilling" name="PaperlessBilling"><option>Yes</option><option>No</option></select></div>
+            <div class="field"><label for="PaymentMethod">Payment method</label><select id="PaymentMethod" name="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+            <div class="field"><label for="MonthlyCharges">Monthly charges</label><input id="MonthlyCharges" name="MonthlyCharges" type="number" min="0" step="0.01" value="70.00" required></div>
+            <div class="field"><label for="TotalCharges">Total charges</label><input id="TotalCharges" name="TotalCharges" type="number" min="0" step="0.01" value="840.00" required></div>
+          </div>
+          <div class="actions"><button class="btn" id="submitBtn" type="submit">Predict churn probability ↗</button><span class="note">Prediction threshold: 50%</span></div>
+          <div class="error" id="errorBox" role="alert"></div>
+        </form>
+      </section>
+      <aside class="side">
+        <section class="panel">
+          <h2>Prediction result</h2><p class="sub">Your model output will appear here.</p>
+          <div class="result" id="resultBox"><div class="eyebrow">Model assessment</div><div class="result-label" id="resultLabel"></div><div class="metric"><small>Estimated churn probability</small><strong id="probability">—</strong><div class="meter"><span id="meterFill"></span></div></div><p class="foot" id="resultMeta"></p></div>
+          <div id="emptyState" class="metric"><small>Awaiting customer profile</small><strong style="font-size:19px">No prediction yet</strong><p class="foot">Submit the form to score a customer.</p></div>
+        </section>
+        <section class="panel" style="margin-top:16px"><h2>Model details</h2><p class="sub">Existing trained artifact · no retraining at inference time</p><span class="pill">Logistic Regression</span><span class="pill">SMOTE pipeline</span><span class="pill">ColumnTransformer</span><span class="pill">One-hot encoding</span><p class="foot">Test ROC-AUC: <strong>0.8433</strong><br>Test F1: <strong>0.6255</strong><br>Source: IBM Telco Customer Churn dataset</p></section>
+      </aside>
+    </div>
+    <p class="foot">This prediction is a model estimate, not a guarantee of customer behavior. Use it as decision support alongside business context.</p>
+  </main>
+<script>
+  const form = document.getElementById('churnForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorBox = document.getElementById('errorBox');
+  const apiStatus = document.getElementById('apiStatus');
+  const numericFields = new Set(['SeniorCitizen','tenure','MonthlyCharges','TotalCharges']);
+
+  async function checkApi(){
+    try { const r = await fetch('/api'); const data = await r.json();
+      if(r.ok && data.model_loaded){apiStatus.textContent='Prediction API online';apiStatus.classList.add('ready');}
+      else {apiStatus.textContent='Model unavailable';}
+    } catch { apiStatus.textContent='API status unavailable'; }
+  }
+  checkApi();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault(); errorBox.classList.remove('show'); errorBox.textContent='';
+    submitBtn.disabled = true; submitBtn.textContent = 'Scoring customer…';
+    const payload = Object.fromEntries(new FormData(form).entries());
+    for (const key of numericFields) payload[key] = Number(payload[key]);
+    try {
+      const response = await fetch('/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const data = await response.json();
+      if(!response.ok) throw new Error(data.error || data.message || 'Prediction request failed.');
+      document.getElementById('emptyState').style.display='none';
+      document.getElementById('resultBox').classList.add('show');
+      const label = document.getElementById('resultLabel');
+      label.textContent = data.label; label.className = 'result-label ' + (data.prediction ? 'risk' : 'safe');
+      document.getElementById('probability').textContent = data.churn_probability_percent.toFixed(2) + '%';
+      document.getElementById('meterFill').style.width = data.churn_probability_percent + '%';
+      document.getElementById('resultMeta').textContent = data.model + ' · Decision threshold ' + (data.threshold*100) + '%';
+    } catch (error) { errorBox.textContent = error.message; errorBox.classList.add('show'); }
+    finally { submitBtn.disabled = false; submitBtn.textContent = 'Predict churn probability ↗'; }
+  });
+</script>
+</body>
+</html>
